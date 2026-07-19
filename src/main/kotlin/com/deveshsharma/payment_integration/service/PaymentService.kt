@@ -31,17 +31,18 @@ class PaymentService(
             )
         }
 
+        val automaticPaymentMethods =
+            PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
+                .setEnabled(true)
+                .setAllowRedirects(
+                    PaymentIntentCreateParams.AutomaticPaymentMethods.AllowRedirects.NEVER
+                )
+                .build()
+
         val params = PaymentIntentCreateParams.builder()
             .setAmount(request.amount)
-            .setCurrency(request.currency)
-            .putMetadata("source", "rest pilot")
-            .putMetadata("environment", "sandbox")
-            .setAutomaticPaymentMethods(
-                PaymentIntentCreateParams.AutomaticPaymentMethods
-                    .builder()
-                    .setEnabled(true)
-                    .build()
-            )
+            .setCurrency("inr")
+            .setAutomaticPaymentMethods(automaticPaymentMethods)
             .build()
 
         val requestOptions = RequestOptions.builder()

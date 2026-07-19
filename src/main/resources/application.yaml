@@ -10,8 +10,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
 
 stripe:
   secret-key: ${STRIPE_SECRET_KEY}
-  webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_7654481fe4d98092b1c93a3b0ccb43dd15a578f93e24363099db16034683b943}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET}

@@ -6,6 +6,7 @@ import com.deveshsharma.payment_integration.repository.PaymentRepository
 import com.deveshsharma.payment_integration.service.PaymentService
 import com.stripe.model.PaymentIntent
 import com.stripe.net.Webhook
+import org.slf4j.LoggerFactory
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
@@ -20,6 +21,8 @@ class StripeWebhookController(
     private val paymentRepository: PaymentRepository
 ){
 
+    private val logger = LoggerFactory.getLogger(StripeWebhookController::class.java.name)
+
     @PostMapping("/stripe")
     fun handleWebhook(
         @RequestBody payload: String,
@@ -27,6 +30,11 @@ class StripeWebhookController(
         signature: String
 
     ) {
+        logger.info("Webhook received")
+
+        logger.info("Payload: {}", payload)
+        logger.info("Signature: {}", signature)
+
         val event = Webhook.constructEvent(
             payload,
             signature,
@@ -57,6 +65,14 @@ class StripeWebhookController(
                     paymentRepository.save(payment!!)
                 }
             }
+            "payment_intent.cancelled" -> {
+                if (payment?.status != PaymentStatus.CANCELLED) {
+                    payment?.status = PaymentStatus.CANCELLED
+                    paymentRepository.save(payment!!)
+                }
+            }
         }
+
+        logger.info("Payment status: {}", payment?.status)
     }
 }
